@@ -1,65 +1,230 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React from "react";
+import {
+  Row,
+  Col,
+  Card,
+  Statistic,
+  Table,
+  Tag,
+  Typography,
+  Progress,
+  Flex,
+  Timeline,
+  Avatar,
+  theme,
+} from "antd";
+import {
+  ArrowUpOutlined,
+  ArrowDownOutlined,
+  DollarOutlined,
+  TeamOutlined,
+  FileTextOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  SyncOutlined,
+} from "@ant-design/icons";
+import {
+  AreaChart,
+  Area,
+  ResponsiveContainer,
+  Tooltip as RechartsTooltip,
+} from "recharts";
+
+const { Title, Text } = Typography;
+
+/**
+ * Dashboard Page
+ * Builder LLM: This page demonstrates Statistic cards, mini sparkline charts
+ * (Recharts), Ant Table, Timeline, and Flex-based list working together.
+ * All layouts use responsive Row/Col with xs/sm/md/lg breakpoints.
+ */
+
+// ── Sample Data ──
+const sparkData = [
+  { v: 30 }, { v: 45 }, { v: 35 }, { v: 50 }, { v: 49 },
+  { v: 60 }, { v: 72 }, { v: 65 }, { v: 80 }, { v: 78 },
+  { v: 90 }, { v: 95 },
+];
+
+const recentDeals = [
+  { key: "1", client: "Acme Corp", type: "M&A Advisory", value: "$4.2M", status: "active", date: "2026-03-28" },
+  { key: "2", client: "Globex Inc", type: "Valuation", value: "$1.8M", status: "completed", date: "2026-03-25" },
+  { key: "3", client: "Initech LLC", type: "Transaction Advisory", value: "$6.5M", status: "active", date: "2026-03-22" },
+  { key: "4", client: "Umbrella Co", type: "Dispute Advisory", value: "$3.1M", status: "pending", date: "2026-03-20" },
+  { key: "5", client: "Wayne Enterprises", type: "M&A Advisory", value: "$12.0M", status: "active", date: "2026-03-18" },
+];
+
+const statusColors: Record<string, string> = {
+  active: "blue",
+  completed: "green",
+  pending: "orange",
+};
+
+const columns = [
+  { title: "Client", dataIndex: "client", key: "client" },
+  { title: "Type", dataIndex: "type", key: "type", responsive: ["md" as const] },
+  { title: "Value", dataIndex: "value", key: "value" },
+  {
+    title: "Status",
+    dataIndex: "status",
+    key: "status",
+    render: (status: string) => (
+      <Tag color={statusColors[status]}>{status.toUpperCase()}</Tag>
+    ),
+  },
+  { title: "Date", dataIndex: "date", key: "date", responsive: ["lg" as const] },
+];
+
+const teamActivity = [
+  { name: "Sarah Chen", action: "Completed valuation report for Globex Inc", avatar: "S" },
+  { name: "James Miller", action: "Updated financial model — Acme Corp", avatar: "J" },
+  { name: "Emily Park", action: "Submitted due diligence findings", avatar: "E" },
+  { name: "David Kim", action: "Scheduled client review meeting", avatar: "D" },
+];
+
+function MiniChart({ color }: { color: string }) {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <ResponsiveContainer width="100%" height={60}>
+      <AreaChart data={sparkData}>
+        <defs>
+          <linearGradient id={`grad-${color}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity={0.3} />
+            <stop offset="100%" stopColor={color} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <RechartsTooltip
+          contentStyle={{ fontSize: 12 }}
+          formatter={(value) => [`${value}`, ""]}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+        <Area
+          type="monotone"
+          dataKey="v"
+          stroke={color}
+          fill={`url(#grad-${color})`}
+          strokeWidth={2}
+        />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
+export default function DashboardPage() {
+  const { token } = theme.useToken();
+
+  return (
+    <Flex vertical gap="large" style={{ width: "100%" }}>
+      <Title level={3} style={{ margin: 0 }}>
+        Dashboard
+      </Title>
+
+      {/* ── Stat Cards ── */}
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={12} lg={6}>
+          <Card>
+            <Statistic
+              title="Total Revenue"
+              value={27.6}
+              precision={1}
+              prefix={<DollarOutlined />}
+              suffix="M"
+              styles={{ content: { color: token.colorSuccess } }}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <MiniChart color={token.colorSuccess} />
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card>
+            <Statistic
+              title="Active Engagements"
+              value={42}
+              prefix={<FileTextOutlined />}
+              styles={{ content: { color: token.colorPrimary } }}
+            />
+            <MiniChart color={token.colorPrimary} />
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card>
+            <Statistic
+              title="Client Growth"
+              value={18.2}
+              precision={1}
+              prefix={<ArrowUpOutlined />}
+              suffix="%"
+              styles={{ content: { color: token.colorSuccess } }}
+            />
+            <MiniChart color="#52c41a" />
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card>
+            <Statistic
+              title="Team Members"
+              value={128}
+              prefix={<TeamOutlined />}
+            />
+            <MiniChart color={token.colorWarning} />
+          </Card>
+        </Col>
+      </Row>
+
+      {/* ── Recent Deals Table ── */}
+      <Card title="Recent Engagements">
+        <Table
+          columns={columns}
+          dataSource={recentDeals}
+          pagination={false}
+          size="middle"
+          scroll={{ x: 500 }}
+        />
+      </Card>
+
+      {/* ── Bottom Row: Timeline + Team Activity ── */}
+      <Row gutter={[16, 16]}>
+        <Col xs={24} lg={12}>
+          <Card title="Milestones">
+            <Timeline
+              items={[
+                {
+                  icon: <CheckCircleOutlined style={{ color: token.colorSuccess }} />,
+                  content: "Q1 revenue target exceeded by 12%",
+                },
+                {
+                  icon: <SyncOutlined spin style={{ color: token.colorPrimary }} />,
+                  content: "New valuation platform rollout — in progress",
+                },
+                {
+                  icon: <ClockCircleOutlined style={{ color: token.colorWarning }} />,
+                  content: "Annual compliance review — scheduled Apr 15",
+                },
+                {
+                  content: "Company Leadership Summit — May 2026",
+                },
+              ]}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} lg={12}>
+          <Card title="Team Activity">
+            <Flex vertical gap="middle">
+              {teamActivity.map((item) => (
+                <Flex key={item.name} align="center" gap="middle">
+                  <Avatar style={{ backgroundColor: token.colorPrimary, flexShrink: 0 }}>
+                    {item.avatar}
+                  </Avatar>
+                  <div style={{ minWidth: 0 }}>
+                    <Text strong>{item.name}</Text>
+                    <br />
+                    <Text type="secondary" style={{ fontSize: 13 }}>{item.action}</Text>
+                  </div>
+                </Flex>
+              ))}
+            </Flex>
+          </Card>
+        </Col>
+      </Row>
+    </Flex>
   );
 }
