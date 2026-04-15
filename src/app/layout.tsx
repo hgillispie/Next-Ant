@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import AntdProvider from "../components/AntdProvider";
-import AppLayout from "../components/AppLayout";
 
 export const metadata: Metadata = {
-  title: "Builder Fusion",
-  description: "Builder Fusion starter template — Ant Design + Next.js",
+  title: "Admin Portal | Multi-Tenant Management",
+  description: "Enterprise multi-tenant admin management portal",
 };
 
 export default function RootLayout({
@@ -16,9 +15,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <AntdProvider>
-          <AppLayout>{children}</AppLayout>
-        </AntdProvider>
+        <AntdProvider>{children}</AntdProvider>
       </body>
     </html>
   );
