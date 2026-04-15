@@ -23,7 +23,7 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType } from 'antd';
 import {
   PlusOutlined,
   DownloadOutlined,
@@ -134,7 +134,7 @@ export default function TenantsPage() {
     },
   });
 
-  const columns: ColumnsType<Tenant> = [
+  const columns: TableColumnsType<Tenant> = [
     {
       title: 'Tenant',
       key: 'name',

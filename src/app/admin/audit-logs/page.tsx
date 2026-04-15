@@ -14,7 +14,7 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType } from 'antd';
 import {
   SearchOutlined,
   FileTextOutlined,
@@ -114,7 +114,7 @@ export default function AuditLogsPage() {
     return tenants.find((t) => t.id === id)?.name || id;
   };
 
-  const columns: ColumnsType<AuditLog> = [
+  const columns: TableColumnsType<AuditLog> = [
     {
       title: 'Timestamp',
       dataIndex: 'timestamp',
