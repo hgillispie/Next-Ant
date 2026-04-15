@@ -88,7 +88,7 @@ export default function LoginPage() {
         <Alert
           type="info"
           showIcon
-          message="Demo Credentials"
+          title="Demo Credentials"
           description={
             <div>
               <Text style={{ fontSize: 13 }}>
