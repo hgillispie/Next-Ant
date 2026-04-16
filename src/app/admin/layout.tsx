@@ -13,6 +13,7 @@ import {
   Menu,
   Typography,
   App,
+  Tooltip,
 } from 'antd';
 import type { MenuProps } from 'antd';
 import {
@@ -30,48 +31,27 @@ import {
   UserOutlined,
   LogoutOutlined,
   SearchOutlined,
-  GlobalOutlined,
+  ThunderboltOutlined,
   AppstoreAddOutlined,
 } from '@ant-design/icons';
+import { StoreProvider } from '../../store/StoreProvider';
 import { AppProvider } from '../../lib/AppContext';
 
 const { Header, Sider, Content, Footer } = Layout;
 const { Text } = Typography;
 
 const sidebarMenuItems: MenuProps['items'] = [
-  {
-    key: '/admin',
-    icon: <DashboardOutlined />,
-    label: 'Dashboard',
-  },
-  {
-    key: 'tenant-section',
-    type: 'group',
-    label: 'Organization',
-    children: [
-      { key: '/admin/tenants', icon: <ShopOutlined />, label: 'Tenants' },
-      { key: '/admin/users', icon: <TeamOutlined />, label: 'Users' },
-    ],
-  },
-  {
-    key: 'access-section',
-    type: 'group',
-    label: 'Access Control',
-    children: [
-      { key: '/admin/roles', icon: <SafetyOutlined />, label: 'Roles' },
-      { key: '/admin/permissions', icon: <LockOutlined />, label: 'Permissions' },
-      { key: '/admin/applications', icon: <AppstoreOutlined />, label: 'Applications' },
-    ],
-  },
-  {
-    key: 'system-section',
-    type: 'group',
-    label: 'System',
-    children: [
-      { key: '/admin/audit-logs', icon: <FileTextOutlined />, label: 'Audit Logs' },
-      { key: '/admin/settings', icon: <SettingOutlined />, label: 'Settings' },
-    ],
-  },
+  { key: '/admin', icon: <DashboardOutlined />, label: 'Dashboard' },
+  { type: 'divider', style: { margin: '8px 16px', borderColor: 'rgba(255,255,255,0.06)' } },
+  { key: '/admin/tenants', icon: <ShopOutlined />, label: 'Tenants' },
+  { key: '/admin/users', icon: <TeamOutlined />, label: 'Users' },
+  { type: 'divider', style: { margin: '8px 16px', borderColor: 'rgba(255,255,255,0.06)' } },
+  { key: '/admin/roles', icon: <SafetyOutlined />, label: 'Roles' },
+  { key: '/admin/permissions', icon: <LockOutlined />, label: 'Permissions' },
+  { key: '/admin/applications', icon: <AppstoreOutlined />, label: 'Applications' },
+  { type: 'divider', style: { margin: '8px 16px', borderColor: 'rgba(255,255,255,0.06)' } },
+  { key: '/admin/audit-logs', icon: <FileTextOutlined />, label: 'Audit Logs' },
+  { key: '/admin/settings', icon: <SettingOutlined />, label: 'Settings' },
 ];
 
 const appSwitcherItems: MenuProps['items'] = [
@@ -85,11 +65,11 @@ const userMenuItems: MenuProps['items'] = [
   { key: 'profile', icon: <UserOutlined />, label: 'My Profile' },
   { key: 'settings', icon: <SettingOutlined />, label: 'Preferences' },
   { type: 'divider' },
-  { key: 'logout', icon: <LogoutOutlined />, label: 'Sign Out' },
+  { key: 'logout', icon: <LogoutOutlined />, label: 'Sign Out', danger: true },
 ];
 
 const breadcrumbMap: Record<string, string> = {
-  admin: 'Dashboard',
+  admin: 'Home',
   tenants: 'Tenants',
   users: 'Users',
   roles: 'Roles',
@@ -119,33 +99,28 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
     return pathname.split('/').slice(0, 3).join('/');
   })();
 
-  const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
-    router.push(key);
-  };
+  const handleMenuClick: MenuProps['onClick'] = ({ key }) => router.push(key);
 
   const handleUserMenu: MenuProps['onClick'] = ({ key }) => {
-    if (key === 'logout') {
-      message.success('Signed out successfully');
-      router.push('/');
-    } else if (key === 'settings') {
-      router.push('/admin/settings');
-    }
+    if (key === 'logout') { message.success('Signed out successfully'); router.push('/'); }
+    else if (key === 'settings') router.push('/admin/settings');
   };
 
   const breadcrumbs = getBreadcrumbs(pathname);
-  const siderWidth = 220;
-  const collapsedWidth = 80;
+  const siderW = 240;
+  const collapsedW = 72;
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      {/* Sidebar */}
+      {/* ── Sidebar ── */}
       <Sider
         collapsible
         collapsed={collapsed}
         onCollapse={setCollapsed}
         breakpoint="lg"
-        width={siderWidth}
-        collapsedWidth={collapsedWidth}
+        width={siderW}
+        collapsedWidth={collapsedW}
+        trigger={null}
         style={{
           overflow: 'auto',
           height: '100vh',
@@ -154,7 +129,8 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
           top: 0,
           bottom: 0,
           zIndex: 100,
-          boxShadow: '2px 0 8px rgba(0,0,0,0.15)',
+          background: 'linear-gradient(180deg, #0a1628 0%, #001529 50%, #020d1a 100%)',
+          borderRight: '1px solid rgba(255,255,255,0.04)',
         }}
       >
         {/* Logo */}
@@ -165,54 +141,35 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
             alignItems: 'center',
             justifyContent: collapsed ? 'center' : 'flex-start',
             padding: collapsed ? 0 : '0 20px',
-            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            borderBottom: '1px solid rgba(255,255,255,0.06)',
             cursor: 'pointer',
             overflow: 'hidden',
-            flexShrink: 0,
           }}
           onClick={() => router.push('/admin')}
         >
           <div
+            className="animate-pulse-icon"
             style={{
-              width: 32,
-              height: 32,
+              width: 36,
+              height: 36,
               background: 'linear-gradient(135deg, #1890ff, #722ed1)',
-              borderRadius: 8,
+              borderRadius: 10,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
+              boxShadow: '0 2px 12px rgba(24,144,255,0.35)',
             }}
           >
-            <GlobalOutlined style={{ color: '#fff', fontSize: 16 }} />
+            <ThunderboltOutlined style={{ color: '#fff', fontSize: 18 }} />
           </div>
           {!collapsed && (
-            <div style={{ marginLeft: 10, overflow: 'hidden', minWidth: 0 }}>
-              <Text
-                strong
-                style={{
-                  color: '#fff',
-                  fontSize: 14,
-                  display: 'block',
-                  lineHeight: 1.2,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                Admin Portal
+            <div style={{ marginLeft: 12, overflow: 'hidden', minWidth: 0 }}>
+              <Text strong style={{ color: '#fff', fontSize: 15, display: 'block', lineHeight: 1.2, whiteSpace: 'nowrap', letterSpacing: 0.5 }}>
+                AdminHub
               </Text>
-              <Text
-                style={{
-                  color: 'rgba(255,255,255,0.5)',
-                  fontSize: 11,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  display: 'block',
-                }}
-              >
-                Super Admin
+              <Text style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11, whiteSpace: 'nowrap', display: 'block' }}>
+                Enterprise Platform
               </Text>
             </div>
           )}
@@ -225,59 +182,55 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
           items={sidebarMenuItems}
           onClick={handleMenuClick}
           inlineCollapsed={collapsed}
-          style={{ borderRight: 0, marginTop: 8, overflow: 'hidden' }}
+          style={{ borderRight: 0, marginTop: 8, background: 'transparent' }}
         />
+
+        {/* Sidebar footer — collapse toggle */}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            padding: '12px 0',
+            borderTop: '1px solid rgba(255,255,255,0.06)',
+            display: 'flex',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+          onClick={() => setCollapsed(!collapsed)}
+        >
+          {React.createElement(collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
+            style: { fontSize: 16, color: 'rgba(255,255,255,0.45)' },
+          })}
+        </div>
       </Sider>
 
-      {/* Main Area */}
-      <Layout
-        style={{
-          marginLeft: collapsed ? collapsedWidth : siderWidth,
-          transition: 'margin-left 0.2s',
-          minWidth: 0,
-        }}
-      >
+      {/* ── Main Area ── */}
+      <Layout style={{ marginLeft: collapsed ? collapsedW : siderW, transition: 'margin-left 0.3s cubic-bezier(0.2,0,0,1)', minWidth: 0 }}>
         {/* Header */}
         <Header
           style={{
-            padding: '0 16px',
+            padding: '0 20px',
             background: '#fff',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
-            boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
             position: 'sticky',
             top: 0,
             zIndex: 99,
-            height: 64,
+            height: 56,
             overflow: 'hidden',
           }}
         >
-          {/* Collapse toggle */}
-          <div style={{ flexShrink: 0 }}>
-            {React.createElement(collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
-              onClick: () => setCollapsed(!collapsed),
-              style: { fontSize: 18, cursor: 'pointer', color: '#595959' },
-            })}
-          </div>
-
           {/* App Switcher */}
           <div style={{ flexShrink: 0 }}>
-            <Dropdown
-              menu={{ items: appSwitcherItems }}
-              trigger={['click']}
-              placement="bottomLeft"
-            >
+            <Dropdown menu={{ items: appSwitcherItems }} trigger={['click']} placement="bottomLeft">
               <Flex
                 align="center"
                 gap={6}
-                style={{
-                  cursor: 'pointer',
-                  padding: '4px 10px',
-                  borderRadius: 6,
-                  border: '1px solid #f0f0f0',
-                  whiteSpace: 'nowrap',
-                }}
+                style={{ cursor: 'pointer', padding: '5px 12px', borderRadius: 8, background: '#f5f5f5', transition: 'background 0.2s' }}
               >
                 <AppstoreAddOutlined style={{ color: '#595959', fontSize: 14 }} />
                 <Text style={{ fontSize: 13, color: '#595959' }}>Apps</Text>
@@ -285,30 +238,28 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
             </Dropdown>
           </div>
 
-          {/* Search — grows to fill available space */}
-          <div style={{ flex: 1, minWidth: 0, maxWidth: 360 }}>
+          {/* Search */}
+          <div style={{ flex: 1, minWidth: 0, maxWidth: 400 }}>
             <Input
               prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-              placeholder="Search tenants, users, roles..."
+              placeholder="Search anything..."
               style={{ width: '100%', borderRadius: 8 }}
               variant="filled"
             />
           </div>
 
-          {/* Spacer */}
           <div style={{ flex: 1 }} />
 
           {/* Right actions */}
-          <Flex align="center" gap={16} style={{ flexShrink: 0 }}>
-            <Badge count={3} size="small">
-              <BellOutlined style={{ fontSize: 18, cursor: 'pointer', color: '#595959' }} />
-            </Badge>
-            <Dropdown
-              menu={{ items: userMenuItems, onClick: handleUserMenu }}
-              placement="bottomRight"
-            >
-              <Flex align="center" gap={8} style={{ cursor: 'pointer' }}>
-                <Avatar style={{ background: '#1890ff', flexShrink: 0 }}>AJ</Avatar>
+          <Flex align="center" gap={12} style={{ flexShrink: 0 }}>
+            <Tooltip title="Notifications">
+              <Badge count={3} size="small" offset={[-2, 2]}>
+                <BellOutlined style={{ fontSize: 18, cursor: 'pointer', color: '#595959', transition: 'color 0.2s' }} />
+              </Badge>
+            </Tooltip>
+            <Dropdown menu={{ items: userMenuItems, onClick: handleUserMenu }} placement="bottomRight">
+              <Flex align="center" gap={8} style={{ cursor: 'pointer', padding: '4px 8px', borderRadius: 8, transition: 'background 0.2s' }}>
+                <Avatar size={32} style={{ background: 'linear-gradient(135deg, #1890ff, #722ed1)', fontSize: 13, fontWeight: 600 }}>AJ</Avatar>
                 <Flex vertical style={{ lineHeight: 1.2 }}>
                   <Text strong style={{ fontSize: 13, whiteSpace: 'nowrap' }}>Alex Johnson</Text>
                   <Text style={{ fontSize: 11, color: '#8c8c8c', whiteSpace: 'nowrap' }}>Super Admin</Text>
@@ -319,36 +270,16 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
         </Header>
 
         {/* Content */}
-        <Content
-          style={{
-            padding: '0 24px 24px',
-            background: '#f5f5f5',
-            minHeight: 'calc(100vh - 64px - 70px)',
-            minWidth: 0,
-            overflow: 'hidden',
-          }}
-        >
-          {/* Breadcrumb */}
-          <div style={{ padding: '16px 0 12px' }}>
+        <Content style={{ padding: '0 24px 24px', background: '#f0f2f5', minHeight: 'calc(100vh - 56px - 52px)', minWidth: 0 }}>
+          <div style={{ padding: '12px 0 8px' }}>
             <Breadcrumb items={breadcrumbs} />
           </div>
-          {children}
+          <div className="page-enter">{children}</div>
         </Content>
 
         {/* Footer */}
-        <Footer
-          style={{
-            textAlign: 'center',
-            background: '#f5f5f5',
-            padding: '16px 24px',
-            color: '#8c8c8c',
-            fontSize: 13,
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
-          Admin Portal ©{new Date().getFullYear()} — Enterprise Multi-Tenant Management
+        <Footer style={{ textAlign: 'center', background: '#f0f2f5', padding: '14px 24px', color: '#8c8c8c', fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          AdminHub ©{new Date().getFullYear()} — Enterprise Multi-Tenant Management Platform
         </Footer>
       </Layout>
     </Layout>
@@ -357,8 +288,10 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AppProvider>
-      <AdminLayoutInner>{children}</AdminLayoutInner>
-    </AppProvider>
+    <StoreProvider>
+      <AppProvider>
+        <AdminLayoutInner>{children}</AdminLayoutInner>
+      </AppProvider>
+    </StoreProvider>
   );
 }
