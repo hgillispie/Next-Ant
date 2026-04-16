@@ -14,6 +14,7 @@ import {
   App,
 } from 'antd';
 import NotificationsPopover from '@/components/common/NotificationsPopover';
+import AppSwitcherPopover from '@/components/common/AppSwitcherPopover';
 import type { MenuProps } from 'antd';
 import {
   DashboardOutlined,
@@ -30,7 +31,6 @@ import {
   LogoutOutlined,
   SearchOutlined,
   ThunderboltOutlined,
-  AppstoreAddOutlined,
 } from '@ant-design/icons';
 import { StoreProvider } from '@/providers/StoreProvider';
 import { AppProvider } from '@/providers/AppContext';
@@ -50,13 +50,6 @@ const sidebarMenuItems: MenuProps['items'] = [
   { type: 'divider', style: { margin: '8px 16px', borderColor: 'rgba(255,255,255,0.06)' } },
   { key: '/admin/audit-logs', icon: <FileTextOutlined />, label: 'Audit Logs' },
   { key: '/admin/settings', icon: <SettingOutlined />, label: 'Settings' },
-];
-
-const appSwitcherItems: MenuProps['items'] = [
-  { key: 'analytics', icon: <AppstoreOutlined style={{ color: '#1890ff' }} />, label: 'Analytics Hub' },
-  { key: 'crm', icon: <AppstoreOutlined style={{ color: '#52c41a' }} />, label: 'CRM Suite' },
-  { key: 'security', icon: <AppstoreOutlined style={{ color: '#722ed1' }} />, label: 'Security Ops' },
-  { key: 'warehouse', icon: <AppstoreOutlined style={{ color: '#fa8c16' }} />, label: 'Data Warehouse' },
 ];
 
 const userMenuItems: MenuProps['items'] = [
@@ -224,16 +217,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
         >
           {/* App Switcher */}
           <div style={{ flexShrink: 0 }}>
-            <Dropdown menu={{ items: appSwitcherItems }} trigger={['click']} placement="bottomLeft">
-              <Flex
-                align="center"
-                gap={6}
-                style={{ cursor: 'pointer', padding: '5px 12px', borderRadius: 8, background: '#f5f5f5', transition: 'background 0.2s' }}
-              >
-                <AppstoreAddOutlined style={{ color: '#595959', fontSize: 14 }} />
-                <Text style={{ fontSize: 13, color: '#595959' }}>Apps</Text>
-              </Flex>
-            </Dropdown>
+            <AppSwitcherPopover onSelect={(key) => message.info(`Launching ${key}...`)} />
           </div>
 
           {/* Search */}
