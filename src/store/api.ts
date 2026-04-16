@@ -1,5 +1,5 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { Tenant, User, Role, Permission, Application, AuditLog } from '../lib/types';
+import type { Tenant, User, Role, Permission, Application, AuditLog } from '@/types';
 import {
   mockTenants,
   mockUsers,
@@ -9,7 +9,7 @@ import {
   mockAuditLogs,
   userGrowthData,
   tenantDistributionData,
-} from '../lib/mockData';
+} from '@/mocks/data';
 
 // Simulated delay for realistic loading states
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));

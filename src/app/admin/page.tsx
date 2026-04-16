@@ -34,7 +34,9 @@ import {
   useGetDashboardStatsQuery,
 } from '../../store/api';
 
-const ApexChart = dynamic(() => import('@/components/ApexChart'), { ssr: false });
+const ApexChart = dynamic(() => import('@/components/common/ApexChart'), { ssr: false });
+
+import { formatRelativeTime, getActionLabel } from '@/utils';
 
 const { Title, Text } = Typography;
 
@@ -46,19 +48,6 @@ const actionTagColors: Record<string, string> = {
   'user.suspended': 'error',
   'permission.revoked': 'error',
 };
-
-function getActionLabel(action: string) {
-  return action.split('.').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' ');
-}
-
-function formatRelativeTime(ts: string) {
-  const diff = Date.now() - new Date(ts).getTime();
-  const h = Math.floor(diff / 3600000);
-  const d = Math.floor(diff / 86400000);
-  if (h < 1) return 'Just now';
-  if (h < 24) return `${h}h ago`;
-  return `${d}d ago`;
-}
 
 export default function DashboardPage() {
   const router = useRouter();

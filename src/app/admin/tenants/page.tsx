@@ -44,7 +44,7 @@ import {
   useDeleteTenantMutation,
   useGetApplicationsQuery,
 } from '../../../store/api';
-import type { Tenant } from '../../../lib/types';
+import type { Tenant } from '@/types';
 
 const { Title, Text } = Typography;
 

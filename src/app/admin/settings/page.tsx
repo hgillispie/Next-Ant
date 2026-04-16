@@ -17,7 +17,6 @@ import {
   Row,
   Select,
   Slider,
-  Space,
   Switch,
   Tabs,
   Tag,
@@ -29,49 +28,34 @@ import {
   SafetyOutlined,
   BellOutlined,
   CloudOutlined,
-  PaletteOutlined,
-  ThunderboltOutlined,
+  BgColorsOutlined,
   DatabaseOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
-  GlobalOutlined,
   LockOutlined,
   MailOutlined,
   ApiOutlined,
 } from '@ant-design/icons';
+import ToggleList from '@/features/admin/components/ToggleList';
+import {
+  defaultSecuritySettings,
+  defaultNotificationSettings,
+  timezoneOptions,
+  languageOptions,
+  dateFormatOptions,
+  apiIntegrations,
+  storageMetrics,
+} from '@/features/admin/constants/settings';
 
-const { Title, Text, Paragraph } = Typography;
-
-interface ToggleSetting {
-  key: string;
-  label: string;
-  description: string;
-  checked: boolean;
-  icon: React.ReactNode;
-  color: string;
-}
+const { Title, Text } = Typography;
 
 export default function SystemSettingsPage() {
   const { message } = App.useApp();
   const [generalForm] = Form.useForm();
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
-
-  const [securitySettings, setSecuritySettings] = useState<ToggleSetting[]>([
-    { key: '2fa', label: 'Two-Factor Authentication', description: 'Require 2FA for all admin and tenant admin accounts', checked: true, icon: <LockOutlined />, color: '#1890ff' },
-    { key: 'sessionTimeout', label: 'Session Timeout', description: 'Automatically log out inactive sessions after 30 minutes', checked: true, icon: <ThunderboltOutlined />, color: '#52c41a' },
-    { key: 'ipWhitelist', label: 'IP Whitelist', description: 'Restrict admin panel access to specific IP address ranges', checked: false, icon: <GlobalOutlined />, color: '#722ed1' },
-    { key: 'auditAll', label: 'Audit All Actions', description: 'Log every user action including read operations (increases storage)', checked: false, icon: <DatabaseOutlined />, color: '#fa8c16' },
-    { key: 'bruteForce', label: 'Brute Force Protection', description: 'Lock accounts after 5 failed login attempts for 15 minutes', checked: true, icon: <SafetyOutlined />, color: '#eb2f96' },
-  ]);
-
-  const [notificationSettings, setNotificationSettings] = useState<ToggleSetting[]>([
-    { key: 'email', label: 'Email Notifications', description: 'Send email alerts for important platform events', checked: true, icon: <MailOutlined />, color: '#1890ff' },
-    { key: 'tenantCreated', label: 'Tenant Created', description: 'Notify when a new tenant organization is onboarded', checked: true, icon: <CheckCircleOutlined />, color: '#52c41a' },
-    { key: 'trialExpiring', label: 'Trial Expiring', description: 'Alert 7 days before a trial tenant expires', checked: true, icon: <ExclamationCircleOutlined />, color: '#faad14' },
-    { key: 'userSuspended', label: 'User Suspended', description: 'Notify when a user account is suspended or deleted', checked: false, icon: <ExclamationCircleOutlined />, color: '#ff4d4f' },
-    { key: 'securityAlert', label: 'Security Alerts', description: 'Get notified of suspicious login attempts or policy violations', checked: true, icon: <SafetyOutlined />, color: '#722ed1' },
-  ]);
+  const [securitySettings, setSecuritySettings] = useState(defaultSecuritySettings);
+  const [notificationSettings, setNotificationSettings] = useState(defaultNotificationSettings);
 
   const handleSaveGeneral = () => {
     generalForm.validateFields().then(() => {
@@ -91,59 +75,6 @@ export default function SystemSettingsPage() {
   const securityScore = securitySettings.filter((s) => s.checked).length;
   const totalSecuritySettings = securitySettings.length;
   const scorePercent = Math.round((securityScore / totalSecuritySettings) * 100);
-
-  const renderToggleList = (
-    items: ToggleSetting[],
-    onToggle: (key: string, val: boolean) => void
-  ) => (
-    <Flex vertical gap={0}>
-      {items.map((setting, idx) => (
-        <div
-          key={setting.key}
-          className="animate-fade-in-up"
-          style={{
-            padding: '20px 24px',
-            borderBottom: idx < items.length - 1 ? '1px solid #f5f5f5' : 'none',
-            transition: 'background 0.2s ease',
-            borderRadius: 8,
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = '#fafafa')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-        >
-          <Flex justify="space-between" align="center" gap={16}>
-            <Flex align="center" gap={16} style={{ flex: 1, minWidth: 0 }}>
-              <div
-                className="stat-icon-wrap"
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 10,
-                  background: `${setting.color}10`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 18,
-                  color: setting.color,
-                  flexShrink: 0,
-                }}
-              >
-                {setting.icon}
-              </div>
-              <div style={{ minWidth: 0 }}>
-                <Text strong style={{ display: 'block', marginBottom: 2 }}>{setting.label}</Text>
-                <Text style={{ fontSize: 13, color: '#8c8c8c' }}>{setting.description}</Text>
-              </div>
-            </Flex>
-            <Switch
-              checked={setting.checked}
-              onChange={(val) => onToggle(setting.key, val)}
-              style={{ flexShrink: 0 }}
-            />
-          </Flex>
-        </div>
-      ))}
-    </Flex>
-  );
 
   const tabItems = [
     {
@@ -197,15 +128,7 @@ export default function SystemSettingsPage() {
                 </Col>
                 <Col xs={24} sm={12}>
                   <Form.Item label="Default Timezone" name="timezone">
-                    <Select options={[
-                      { value: 'UTC', label: 'UTC' },
-                      { value: 'America/New_York', label: 'Eastern Time (ET)' },
-                      { value: 'America/Chicago', label: 'Central Time (CT)' },
-                      { value: 'America/Denver', label: 'Mountain Time (MT)' },
-                      { value: 'America/Los_Angeles', label: 'Pacific Time (PT)' },
-                      { value: 'Europe/London', label: 'London (GMT)' },
-                      { value: 'Asia/Tokyo', label: 'Tokyo (JST)' },
-                    ]} />
+                    <Select options={timezoneOptions} />
                   </Form.Item>
                 </Col>
                 <Col xs={24} sm={12}>
@@ -215,22 +138,12 @@ export default function SystemSettingsPage() {
                 </Col>
                 <Col xs={24} sm={12}>
                   <Form.Item label="Default Language" name="language">
-                    <Select options={[
-                      { value: 'en', label: 'English' },
-                      { value: 'es', label: 'Spanish' },
-                      { value: 'fr', label: 'French' },
-                      { value: 'de', label: 'German' },
-                      { value: 'ja', label: 'Japanese' },
-                    ]} />
+                    <Select options={languageOptions} />
                   </Form.Item>
                 </Col>
                 <Col xs={24} sm={12}>
                   <Form.Item label="Date Format" name="dateFormat">
-                    <Select options={[
-                      { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD' },
-                      { value: 'MM/DD/YYYY', label: 'MM/DD/YYYY' },
-                      { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY' },
-                    ]} />
+                    <Select options={dateFormatOptions} />
                   </Form.Item>
                 </Col>
               </Row>
@@ -259,7 +172,7 @@ export default function SystemSettingsPage() {
             title={
               <Flex align="center" gap={10}>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: '#f9f0ff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <PaletteOutlined style={{ color: '#722ed1' }} />
+                  <BgColorsOutlined style={{ color: '#722ed1' }} />
                 </div>
                 Branding &amp; Appearance
               </Flex>
@@ -306,12 +219,7 @@ export default function SystemSettingsPage() {
             style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)', borderRadius: 12 }}
           >
             <Row gutter={[24, 16]}>
-              {[
-                { name: 'REST API', status: 'active', version: 'v2.1', color: '#52c41a' },
-                { name: 'Webhook Events', status: 'active', version: '3 endpoints', color: '#52c41a' },
-                { name: 'SSO / SAML', status: 'configured', version: 'Okta', color: '#1890ff' },
-                { name: 'SMTP Email', status: 'active', version: 'SendGrid', color: '#52c41a' },
-              ].map((api) => (
+              {apiIntegrations.map((api) => (
                 <Col xs={24} sm={12} key={api.name}>
                   <Card
                     size="small"
@@ -375,7 +283,7 @@ export default function SystemSettingsPage() {
             style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)', borderRadius: 12 }}
             styles={{ body: { padding: 0 } }}
           >
-            {renderToggleList(securitySettings, toggleSecurity)}
+            <ToggleList items={securitySettings} onToggle={toggleSecurity} />
           </Card>
 
           <Card
@@ -439,7 +347,7 @@ export default function SystemSettingsPage() {
             style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)', borderRadius: 12 }}
             styles={{ body: { padding: 0 } }}
           >
-            {renderToggleList(notificationSettings, toggleNotification)}
+            <ToggleList items={notificationSettings} onToggle={toggleNotification} />
           </Card>
 
           <Card
@@ -492,12 +400,7 @@ export default function SystemSettingsPage() {
       children: (
         <Flex vertical gap={24} className="animate-fade-in-up">
           <Row gutter={[16, 16]}>
-            {[
-              { label: 'Database Storage', used: 2.4, total: 10, unit: 'GB', color: '#1890ff' },
-              { label: 'File Storage', used: 5.7, total: 20, unit: 'GB', color: '#722ed1' },
-              { label: 'Audit Log Storage', used: 1.2, total: 5, unit: 'GB', color: '#52c41a' },
-              { label: 'Backup Storage', used: 8.1, total: 50, unit: 'GB', color: '#fa8c16' },
-            ].map((storage) => (
+            {storageMetrics.map((storage) => (
               <Col xs={24} sm={12} key={storage.label}>
                 <Card
                   className="stat-card"

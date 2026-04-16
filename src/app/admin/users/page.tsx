@@ -13,7 +13,7 @@ import {
   CloseCircleOutlined, MinusCircleOutlined, MailOutlined,
 } from '@ant-design/icons';
 import { useGetUsersQuery, useGetTenantsQuery, useAddUserMutation, useDeleteUserMutation } from '../../../store/api';
-import type { User } from '../../../lib/types';
+import type { User } from '@/types';
 
 const { Title, Text } = Typography;
 

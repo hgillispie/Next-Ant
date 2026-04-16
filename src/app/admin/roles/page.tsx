@@ -7,7 +7,7 @@ import {
 } from 'antd';
 import { PlusOutlined, SearchOutlined, SafetyOutlined, EditOutlined, CopyOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useGetRolesQuery, useGetPermissionsQuery, useGetTenantsQuery, useAddRoleMutation, useDeleteRoleMutation } from '../../../store/api';
-import type { Role } from '../../../lib/types';
+import type { Role } from '@/types';
 
 const { Title, Text, Paragraph } = Typography;
 

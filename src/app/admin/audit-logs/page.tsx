@@ -5,7 +5,7 @@ import { Card, Col, Flex, Input, Pagination, Row, Select, Skeleton, Statistic, T
 import type { TableColumnsType } from 'antd';
 import { SearchOutlined, FileTextOutlined, ClockCircleOutlined, UserOutlined, AuditOutlined } from '@ant-design/icons';
 import { useGetAuditLogsQuery, useGetTenantsQuery } from '../../../store/api';
-import type { AuditLog } from '../../../lib/types';
+import type { AuditLog } from '@/types';
 
 const { Title, Text } = Typography;
 

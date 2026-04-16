@@ -34,8 +34,8 @@ import {
   ThunderboltOutlined,
   AppstoreAddOutlined,
 } from '@ant-design/icons';
-import { StoreProvider } from '../../store/StoreProvider';
-import { AppProvider } from '../../lib/AppContext';
+import { StoreProvider } from '@/providers/StoreProvider';
+import { AppProvider } from '@/providers/AppContext';
 
 const { Header, Sider, Content, Footer } = Layout;
 const { Text } = Typography;

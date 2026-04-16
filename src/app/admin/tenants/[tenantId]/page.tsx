@@ -4,7 +4,7 @@ import React from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Button, Card, Empty, Flex, Tag, Typography } from 'antd';
 import { ArrowLeftOutlined, ShopOutlined } from '@ant-design/icons';
-import { useAppContext } from '../../../../lib/AppContext';
+import { useAppContext } from '@/providers/AppContext';
 
 const { Title, Text, Paragraph } = Typography;
 

@@ -31,7 +31,7 @@ import {
   StopOutlined,
   DeleteOutlined,
 } from '@ant-design/icons';
-import { useAppContext } from '../../../../lib/AppContext';
+import { useAppContext } from '@/providers/AppContext';
 
 const { Title, Text, Paragraph } = Typography;
 

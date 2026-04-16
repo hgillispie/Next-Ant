@@ -1,4 +1,4 @@
-import type { Tenant, User, Role, Permission, Application, AuditLog } from './types';
+import type { Tenant, User, Role, Permission, Application, AuditLog } from '@/types';
 
 export const mockApplications: Application[] = [
   {

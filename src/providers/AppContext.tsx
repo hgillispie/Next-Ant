@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState } from 'react';
-import type { Tenant, User, Role, Permission, Application, AuditLog } from './types';
+import type { Tenant, User, Role, Permission, Application, AuditLog } from '@/types';
 import {
   mockTenants,
   mockUsers,
@@ -9,7 +9,7 @@ import {
   mockPermissions,
   mockApplications,
   mockAuditLogs,
-} from './mockData';
+} from '@/mocks/data';
 
 interface AppContextValue {
   tenants: Tenant[];

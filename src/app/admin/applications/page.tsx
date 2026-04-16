@@ -6,7 +6,7 @@ import {
 } from 'antd';
 import { PlusOutlined, SearchOutlined, AppstoreOutlined, MoreOutlined, EyeOutlined, EditOutlined, DeleteOutlined, SettingOutlined, TeamOutlined } from '@ant-design/icons';
 import { useGetApplicationsQuery, useGetTenantsQuery, useAddApplicationMutation } from '../../../store/api';
-import type { Application } from '../../../lib/types';
+import type { Application } from '@/types';
 
 const { Title, Text, Paragraph } = Typography;
 
