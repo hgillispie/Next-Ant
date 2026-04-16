@@ -245,12 +245,12 @@ export default function UsersPage() {
   return (
     <Flex vertical gap={24}>
       {/* Header */}
-      <Flex justify="space-between" align="center">
-        <div>
+      <Flex justify="space-between" align="flex-start" gap={12} wrap="wrap">
+        <div style={{ minWidth: 0 }}>
           <Title level={3} style={{ margin: 0 }}>Users</Title>
           <Text style={{ color: '#8c8c8c' }}>Manage platform users across all tenants</Text>
         </div>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)} style={{ flexShrink: 0 }}>
           Add User
         </Button>
       </Flex>

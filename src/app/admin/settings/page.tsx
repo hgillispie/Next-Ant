@@ -322,8 +322,8 @@ export default function SystemSettingsPage() {
   return (
     <Flex vertical gap={24}>
       {/* Header */}
-      <Flex justify="space-between" align="center">
-        <div>
+      <Flex justify="space-between" align="flex-start" gap={12} wrap="wrap">
+        <div style={{ minWidth: 0 }}>
           <Title level={3} style={{ margin: 0 }}>System Settings</Title>
           <Text style={{ color: '#8c8c8c' }}>Configure platform-wide settings and preferences</Text>
         </div>
@@ -331,6 +331,7 @@ export default function SystemSettingsPage() {
           type="primary"
           icon={<SaveOutlined />}
           onClick={handleSaveGeneral}
+          style={{ flexShrink: 0 }}
         >
           Save All Changes
         </Button>

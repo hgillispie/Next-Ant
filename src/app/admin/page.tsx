@@ -116,16 +116,16 @@ export default function DashboardPage() {
   return (
     <Flex vertical gap={24}>
       {/* Page header */}
-      <Flex justify="space-between" align="center">
-        <div>
+      <Flex justify="space-between" align="flex-start" gap={12} wrap="wrap">
+        <div style={{ minWidth: 0 }}>
           <Title level={3} style={{ margin: 0, color: '#262626' }}>
             Dashboard
           </Title>
-          <Text style={{ color: '#8c8c8c' }}>
-            Welcome back, Alex. Here's what's happening on your platform.
+          <Text style={{ color: '#8c8c8c', display: 'block', whiteSpace: 'normal' }}>
+            Welcome back, Alex. Here&apos;s what&apos;s happening on your platform.
           </Text>
         </div>
-        <Flex gap={8}>
+        <Flex gap={8} style={{ flexShrink: 0 }}>
           <Button icon={<PlusOutlined />} onClick={() => router.push('/admin/tenants')}>
             Add Tenant
           </Button>
@@ -140,16 +140,16 @@ export default function DashboardPage() {
         {statCards.map((card) => (
           <Col xs={24} sm={12} lg={6} key={card.title}>
             <Card className="stat-card" variant="borderless" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-              <Flex align="flex-start" justify="space-between">
-                <div>
-                  <Text style={{ color: '#8c8c8c', fontSize: 13 }}>{card.title}</Text>
+              <Flex align="flex-start" justify="space-between" gap={8}>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <Text style={{ color: '#8c8c8c', fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>{card.title}</Text>
                   <Statistic
                     value={card.value}
-                    styles={{ content: { fontSize: 32, fontWeight: 700, color: '#262626' } }}
+                    styles={{ content: { fontSize: 28, fontWeight: 700, color: '#262626' } }}
                   />
                   <Flex align="center" gap={4} style={{ marginTop: 4 }}>
-                    <ArrowUpOutlined style={{ color: card.color, fontSize: 12 }} />
-                    <Text style={{ color: card.color, fontSize: 12 }}>{card.change}</Text>
+                    <ArrowUpOutlined style={{ color: card.color, fontSize: 12, flexShrink: 0 }} />
+                    <Text style={{ color: card.color, fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{card.change}</Text>
                   </Flex>
                 </div>
                 <div

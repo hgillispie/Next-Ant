@@ -116,8 +116,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
 
   const selectedKey = (() => {
     if (pathname === '/admin') return '/admin';
-    const segments = pathname.split('/').slice(0, 3).join('/');
-    return segments;
+    return pathname.split('/').slice(0, 3).join('/');
   })();
 
   const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
@@ -134,6 +133,8 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   };
 
   const breadcrumbs = getBreadcrumbs(pathname);
+  const siderWidth = 220;
+  const collapsedWidth = 80;
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -143,7 +144,8 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
         collapsed={collapsed}
         onCollapse={setCollapsed}
         breakpoint="lg"
-        width={220}
+        width={siderWidth}
+        collapsedWidth={collapsedWidth}
         style={{
           overflow: 'auto',
           height: '100vh',
@@ -165,6 +167,8 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
             padding: collapsed ? 0 : '0 20px',
             borderBottom: '1px solid rgba(255,255,255,0.08)',
             cursor: 'pointer',
+            overflow: 'hidden',
+            flexShrink: 0,
           }}
           onClick={() => router.push('/admin')}
         >
@@ -183,11 +187,31 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
             <GlobalOutlined style={{ color: '#fff', fontSize: 16 }} />
           </div>
           {!collapsed && (
-            <div style={{ marginLeft: 10, overflow: 'hidden' }}>
-              <Text strong style={{ color: '#fff', fontSize: 14, display: 'block', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+            <div style={{ marginLeft: 10, overflow: 'hidden', minWidth: 0 }}>
+              <Text
+                strong
+                style={{
+                  color: '#fff',
+                  fontSize: 14,
+                  display: 'block',
+                  lineHeight: 1.2,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
                 Admin Portal
               </Text>
-              <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11, whiteSpace: 'nowrap' }}>
+              <Text
+                style={{
+                  color: 'rgba(255,255,255,0.5)',
+                  fontSize: 11,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  display: 'block',
+                }}
+              >
                 Super Admin
               </Text>
             </div>
@@ -200,33 +224,45 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
           selectedKeys={[selectedKey]}
           items={sidebarMenuItems}
           onClick={handleMenuClick}
-          style={{ borderRight: 0, marginTop: 8 }}
+          inlineCollapsed={collapsed}
+          style={{ borderRight: 0, marginTop: 8, overflow: 'hidden' }}
         />
       </Sider>
 
       {/* Main Area */}
-      <Layout style={{ marginLeft: collapsed ? 80 : 220, transition: 'margin-left 0.2s' }}>
+      <Layout
+        style={{
+          marginLeft: collapsed ? collapsedWidth : siderWidth,
+          transition: 'margin-left 0.2s',
+          minWidth: 0,
+        }}
+      >
         {/* Header */}
         <Header
           style={{
-            padding: '0 24px',
+            padding: '0 16px',
             background: '#fff',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            gap: 12,
             boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
             position: 'sticky',
             top: 0,
             zIndex: 99,
             height: 64,
+            overflow: 'hidden',
           }}
         >
-          {/* Left: Collapse + App Switcher */}
-          <Flex align="center" gap={16}>
+          {/* Collapse toggle */}
+          <div style={{ flexShrink: 0 }}>
             {React.createElement(collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
               onClick: () => setCollapsed(!collapsed),
               style: { fontSize: 18, cursor: 'pointer', color: '#595959' },
             })}
+          </div>
+
+          {/* App Switcher */}
+          <div style={{ flexShrink: 0 }}>
             <Dropdown
               menu={{ items: appSwitcherItems }}
               trigger={['click']}
@@ -235,24 +271,35 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
               <Flex
                 align="center"
                 gap={6}
-                style={{ cursor: 'pointer', padding: '4px 8px', borderRadius: 6, border: '1px solid #f0f0f0' }}
+                style={{
+                  cursor: 'pointer',
+                  padding: '4px 10px',
+                  borderRadius: 6,
+                  border: '1px solid #f0f0f0',
+                  whiteSpace: 'nowrap',
+                }}
               >
-                <AppstoreAddOutlined style={{ color: '#595959' }} />
-                <Text style={{ fontSize: 13, color: '#595959' }}>Switch App</Text>
+                <AppstoreAddOutlined style={{ color: '#595959', fontSize: 14 }} />
+                <Text style={{ fontSize: 13, color: '#595959' }}>Apps</Text>
               </Flex>
             </Dropdown>
-          </Flex>
+          </div>
 
-          {/* Center: Search */}
-          <Input
-            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-            placeholder="Search tenants, users, roles..."
-            style={{ width: 300, borderRadius: 8 }}
-            variant="filled"
-          />
+          {/* Search — grows to fill available space */}
+          <div style={{ flex: 1, minWidth: 0, maxWidth: 360 }}>
+            <Input
+              prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
+              placeholder="Search tenants, users, roles..."
+              style={{ width: '100%', borderRadius: 8 }}
+              variant="filled"
+            />
+          </div>
 
-          {/* Right: Notifications + User */}
-          <Flex align="center" gap={16}>
+          {/* Spacer */}
+          <div style={{ flex: 1 }} />
+
+          {/* Right actions */}
+          <Flex align="center" gap={16} style={{ flexShrink: 0 }}>
             <Badge count={3} size="small">
               <BellOutlined style={{ fontSize: 18, cursor: 'pointer', color: '#595959' }} />
             </Badge>
@@ -261,18 +308,26 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
               placement="bottomRight"
             >
               <Flex align="center" gap={8} style={{ cursor: 'pointer' }}>
-                <Avatar style={{ background: '#1890ff' }}>AJ</Avatar>
-                <div style={{ display: 'none' }}>
-                  <Text strong style={{ fontSize: 13 }}>Alex Johnson</Text>
-                  <Text style={{ fontSize: 12, color: '#8c8c8c', display: 'block' }}>Super Admin</Text>
-                </div>
+                <Avatar style={{ background: '#1890ff', flexShrink: 0 }}>AJ</Avatar>
+                <Flex vertical style={{ lineHeight: 1.2 }}>
+                  <Text strong style={{ fontSize: 13, whiteSpace: 'nowrap' }}>Alex Johnson</Text>
+                  <Text style={{ fontSize: 11, color: '#8c8c8c', whiteSpace: 'nowrap' }}>Super Admin</Text>
+                </Flex>
               </Flex>
             </Dropdown>
           </Flex>
         </Header>
 
         {/* Content */}
-        <Content style={{ padding: '0 24px 24px', background: '#f5f5f5', minHeight: 'calc(100vh - 64px - 70px)' }}>
+        <Content
+          style={{
+            padding: '0 24px 24px',
+            background: '#f5f5f5',
+            minHeight: 'calc(100vh - 64px - 70px)',
+            minWidth: 0,
+            overflow: 'hidden',
+          }}
+        >
           {/* Breadcrumb */}
           <div style={{ padding: '16px 0 12px' }}>
             <Breadcrumb items={breadcrumbs} />
@@ -281,7 +336,18 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
         </Content>
 
         {/* Footer */}
-        <Footer style={{ textAlign: 'center', background: '#f5f5f5', padding: '16px 24px', color: '#8c8c8c', fontSize: 13 }}>
+        <Footer
+          style={{
+            textAlign: 'center',
+            background: '#f5f5f5',
+            padding: '16px 24px',
+            color: '#8c8c8c',
+            fontSize: 13,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
           Admin Portal ©{new Date().getFullYear()} — Enterprise Multi-Tenant Management
         </Footer>
       </Layout>

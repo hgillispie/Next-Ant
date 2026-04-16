@@ -71,6 +71,24 @@ body {
   min-height: calc(100vh - 64px - 70px);
 }
 
+/* Prevent overflow within Ant Layout content */
+.ant-layout-content {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+/* Prevent ant card body from overflowing */
+.ant-card-body {
+  overflow: hidden;
+}
+
+/* Prevent stat numbers from pushing card width */
+.ant-statistic-content {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Monospace text for timestamps and IPs */
 .mono-text {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;

@@ -123,12 +123,12 @@ export default function ApplicationsPage() {
   return (
     <Flex vertical gap={24}>
       {/* Header */}
-      <Flex justify="space-between" align="center">
-        <div>
+      <Flex justify="space-between" align="flex-start" gap={12} wrap="wrap">
+        <div style={{ minWidth: 0 }}>
           <Title level={3} style={{ margin: 0 }}>Applications</Title>
           <Text style={{ color: '#8c8c8c' }}>Manage platform applications and tenant access</Text>
         </div>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)} style={{ flexShrink: 0 }}>
           New Application
         </Button>
       </Flex>

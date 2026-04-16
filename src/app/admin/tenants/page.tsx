@@ -244,12 +244,12 @@ export default function TenantsPage() {
   return (
     <Flex vertical gap={24}>
       {/* Header */}
-      <Flex justify="space-between" align="center">
-        <div>
+      <Flex justify="space-between" align="flex-start" gap={12} wrap="wrap">
+        <div style={{ minWidth: 0 }}>
           <Title level={3} style={{ margin: 0 }}>Tenants</Title>
           <Text style={{ color: '#8c8c8c' }}>Manage all tenant organizations on the platform</Text>
         </div>
-        <Flex gap={8}>
+        <Flex gap={8} style={{ flexShrink: 0 }}>
           <Button icon={<DownloadOutlined />}>Export</Button>
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
             Add Tenant
