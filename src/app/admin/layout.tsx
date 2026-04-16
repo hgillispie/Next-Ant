@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import {
   Avatar,
-  Badge,
   Breadcrumb,
   Dropdown,
   Flex,
@@ -13,8 +12,8 @@ import {
   Menu,
   Typography,
   App,
-  Tooltip,
 } from 'antd';
+import NotificationsPopover from '@/components/common/NotificationsPopover';
 import type { MenuProps } from 'antd';
 import {
   DashboardOutlined,
@@ -27,7 +26,6 @@ import {
   SettingOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  BellOutlined,
   UserOutlined,
   LogoutOutlined,
   SearchOutlined,
@@ -252,11 +250,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
 
           {/* Right actions */}
           <Flex align="center" gap={12} style={{ flexShrink: 0 }}>
-            <Tooltip title="Notifications">
-              <Badge count={3} size="small" offset={[-2, 2]}>
-                <BellOutlined style={{ fontSize: 18, cursor: 'pointer', color: '#595959', transition: 'color 0.2s' }} />
-              </Badge>
-            </Tooltip>
+            <NotificationsPopover />
             <Dropdown menu={{ items: userMenuItems, onClick: handleUserMenu }} placement="bottomRight">
               <Flex align="center" gap={8} style={{ cursor: 'pointer', padding: '4px 8px', borderRadius: 8, transition: 'background 0.2s' }}>
                 <Avatar size={32} style={{ background: 'linear-gradient(135deg, #1890ff, #722ed1)', fontSize: 13, fontWeight: 600 }}>AJ</Avatar>
