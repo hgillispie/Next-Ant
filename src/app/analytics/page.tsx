@@ -1,33 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { Row, Col, Card, Typography, Flex, Segmented, theme } from "antd";
-import {
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  Cell,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
+import dynamic from "next/dynamic";
+
+const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 const { Title, Text } = Typography;
-
-/**
- * Analytics Page
- * Builder LLM: This page demonstrates Recharts (Line, Bar, Pie, Area) inside
- * Ant Design Card components with responsive grid layout.
- * All chart containers use ResponsiveContainer for fluid sizing.
- */
 
 // ── Sample Data ──
 const revenueData = [
@@ -74,6 +53,130 @@ const COLORS = ["#1677ff", "#52c41a", "#faad14", "#ff4d4f", "#722ed1"];
 export default function AnalyticsPage() {
   const { token } = theme.useToken();
 
+  const revenueChartOptions: ApexCharts.ApexOptions = useMemo(() => ({
+    chart: {
+      type: "line",
+      toolbar: { show: false },
+      fontFamily: "inherit",
+      animations: { enabled: true, easing: "easeinout", speed: 800 },
+    },
+    stroke: { curve: "smooth", width: 2 },
+    colors: [token.colorPrimary, token.colorError, token.colorSuccess],
+    xaxis: {
+      categories: revenueData.map((d) => d.month),
+      labels: { style: { colors: "#8c8c8c", fontSize: "12px" } },
+    },
+    yaxis: {
+      labels: {
+        style: { colors: "#8c8c8c", fontSize: "12px" },
+        formatter: (v: number) => `$${v / 1000}k`,
+      },
+    },
+    grid: { borderColor: "#f0f0f0", strokeDashArray: 3 },
+    tooltip: {
+      theme: "light",
+      y: { formatter: (v: number) => `$${v.toLocaleString()}` },
+    },
+    dataLabels: { enabled: false },
+    legend: { position: "top" },
+  }), [token]);
+
+  const revenueSeries = [
+    { name: "Revenue", data: revenueData.map((d) => d.revenue) },
+    { name: "Expenses", data: revenueData.map((d) => d.expenses) },
+    { name: "Profit", data: revenueData.map((d) => d.profit) },
+  ];
+
+  const pieChartOptions: ApexCharts.ApexOptions = useMemo(() => ({
+    chart: {
+      type: "donut",
+      fontFamily: "inherit",
+    },
+    labels: serviceBreakdown.map((d) => d.name),
+    colors: COLORS,
+    legend: { position: "bottom", fontSize: "12px" },
+    dataLabels: {
+      enabled: true,
+      formatter: (_val: number, opts: { seriesIndex: number }) => {
+        return `${serviceBreakdown[opts.seriesIndex].value}%`;
+      },
+    },
+    plotOptions: {
+      pie: {
+        donut: {
+          size: "55%",
+        },
+      },
+    },
+    tooltip: {
+      y: { formatter: (v: number) => `${v}%` },
+    },
+  }), []);
+
+  const pieSeries = serviceBreakdown.map((d) => d.value);
+
+  const clientGrowthOptions: ApexCharts.ApexOptions = useMemo(() => ({
+    chart: {
+      type: "area",
+      toolbar: { show: false },
+      fontFamily: "inherit",
+      stacked: true,
+      animations: { enabled: true, easing: "easeinout", speed: 800 },
+    },
+    stroke: { curve: "smooth", width: 2 },
+    colors: [token.colorPrimary, token.colorSuccess],
+    fill: {
+      type: "gradient",
+      gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.05, stops: [0, 90, 100] },
+    },
+    xaxis: {
+      categories: clientGrowth.map((d) => d.quarter),
+      labels: { style: { colors: "#8c8c8c", fontSize: "12px" } },
+    },
+    yaxis: {
+      labels: { style: { colors: "#8c8c8c", fontSize: "12px" } },
+    },
+    grid: { borderColor: "#f0f0f0", strokeDashArray: 3 },
+    tooltip: { theme: "light" },
+    dataLabels: { enabled: false },
+    legend: { position: "top" },
+  }), [token]);
+
+  const clientGrowthSeries = [
+    { name: "Retained", data: clientGrowth.map((d) => d.retained) },
+    { name: "New Clients", data: clientGrowth.map((d) => d.newClients) },
+  ];
+
+  const barChartOptions: ApexCharts.ApexOptions = useMemo(() => ({
+    chart: {
+      type: "bar",
+      toolbar: { show: false },
+      fontFamily: "inherit",
+      animations: { enabled: true, easing: "easeinout", speed: 800 },
+    },
+    colors: [token.colorPrimary],
+    plotOptions: {
+      bar: {
+        borderRadius: 4,
+        columnWidth: "50%",
+      },
+    },
+    xaxis: {
+      categories: weeklyHours.map((d) => d.day),
+      labels: { style: { colors: "#8c8c8c", fontSize: "12px" } },
+    },
+    yaxis: {
+      labels: { style: { colors: "#8c8c8c", fontSize: "12px" } },
+    },
+    grid: { borderColor: "#f0f0f0", strokeDashArray: 3 },
+    tooltip: { theme: "light" },
+    dataLabels: { enabled: false },
+  }), [token]);
+
+  const barSeries = [
+    { name: "Hours", data: weeklyHours.map((d) => d.hours) },
+  ];
+
   return (
     <Flex vertical gap="large" style={{ width: "100%" }}>
       <Flex justify="space-between" align="center" wrap="wrap" gap="small">
@@ -83,46 +186,16 @@ export default function AnalyticsPage() {
         <Segmented options={["Monthly", "Quarterly", "Yearly"]} />
       </Flex>
 
-      {/* ── Row 1: Line Chart + Pie Chart ── */}
+      {/* ── Row 1: Line Chart + Donut Chart ── */}
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={16}>
           <Card title="Revenue, Expenses & Profit" extra={<Text type="secondary">FY 2026</Text>}>
-            <ResponsiveContainer width="100%" height={350}>
-              <LineChart data={revenueData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis tickFormatter={(v) => `$${v / 1000}k`} />
-                <Tooltip formatter={(value) => [`$${Number(value).toLocaleString()}`, ""]} />
-                <Legend />
-                <Line type="monotone" dataKey="revenue" stroke={token.colorPrimary} strokeWidth={2} />
-                <Line type="monotone" dataKey="expenses" stroke={token.colorError} strokeWidth={2} />
-                <Line type="monotone" dataKey="profit" stroke={token.colorSuccess} strokeWidth={2} />
-              </LineChart>
-            </ResponsiveContainer>
+            <ReactApexChart options={revenueChartOptions} series={revenueSeries} type="line" height={350} />
           </Card>
         </Col>
         <Col xs={24} lg={8}>
           <Card title="Service Breakdown">
-            <ResponsiveContainer width="100%" height={350}>
-              <PieChart>
-                <Pie
-                  data={serviceBreakdown}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={100}
-                  paddingAngle={4}
-                  dataKey="value"
-                  label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
-                  labelLine={false}
-                >
-                  {serviceBreakdown.map((_, idx) => (
-                    <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+            <ReactApexChart options={pieChartOptions} series={pieSeries} type="donut" height={350} />
           </Card>
         </Col>
       </Row>
@@ -131,44 +204,12 @@ export default function AnalyticsPage() {
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
           <Card title="Client Growth">
-            <ResponsiveContainer width="100%" height={300}>
-              <AreaChart data={clientGrowth}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="quarter" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Area
-                  type="monotone"
-                  dataKey="retained"
-                  stackId="1"
-                  stroke={token.colorPrimary}
-                  fill={token.colorPrimary}
-                  fillOpacity={0.3}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="newClients"
-                  stackId="1"
-                  stroke={token.colorSuccess}
-                  fill={token.colorSuccess}
-                  fillOpacity={0.3}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            <ReactApexChart options={clientGrowthOptions} series={clientGrowthSeries} type="area" height={300} />
           </Card>
         </Col>
         <Col xs={24} lg={12}>
           <Card title="Weekly Billable Hours">
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={weeklyHours}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="day" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="hours" fill={token.colorPrimary} radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <ReactApexChart options={barChartOptions} series={barSeries} type="bar" height={300} />
           </Card>
         </Col>
       </Row>
