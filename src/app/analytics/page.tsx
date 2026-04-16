@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import { Row, Col, Card, Typography, Flex, Segmented, theme } from "antd";
 import dynamic from "next/dynamic";
 
-const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
+const ApexChart = dynamic(() => import("@/components/ApexChart"), { ssr: false });
 
 const { Title, Text } = Typography;
 
@@ -97,8 +97,8 @@ export default function AnalyticsPage() {
     legend: { position: "bottom", fontSize: "12px" },
     dataLabels: {
       enabled: true,
-      formatter: (_val: number, opts: { seriesIndex: number }) => {
-        return `${serviceBreakdown[opts.seriesIndex].value}%`;
+      formatter: (_val: string | number | number[], opts?: { seriesIndex: number }) => {
+        return `${serviceBreakdown[opts?.seriesIndex ?? 0].value}%`;
       },
     },
     plotOptions: {
@@ -190,12 +190,12 @@ export default function AnalyticsPage() {
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={16}>
           <Card title="Revenue, Expenses & Profit" extra={<Text type="secondary">FY 2026</Text>}>
-            <ReactApexChart options={revenueChartOptions} series={revenueSeries} type="line" height={350} />
+            <ApexChart options={revenueChartOptions} series={revenueSeries} type="line" height={350} />
           </Card>
         </Col>
         <Col xs={24} lg={8}>
           <Card title="Service Breakdown">
-            <ReactApexChart options={pieChartOptions} series={pieSeries} type="donut" height={350} />
+            <ApexChart options={pieChartOptions} series={pieSeries} type="donut" height={350} />
           </Card>
         </Col>
       </Row>
@@ -204,12 +204,12 @@ export default function AnalyticsPage() {
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
           <Card title="Client Growth">
-            <ReactApexChart options={clientGrowthOptions} series={clientGrowthSeries} type="area" height={300} />
+            <ApexChart options={clientGrowthOptions} series={clientGrowthSeries} type="area" height={300} />
           </Card>
         </Col>
         <Col xs={24} lg={12}>
           <Card title="Weekly Billable Hours">
-            <ReactApexChart options={barChartOptions} series={barSeries} type="bar" height={300} />
+            <ApexChart options={barChartOptions} series={barSeries} type="bar" height={300} />
           </Card>
         </Col>
       </Row>

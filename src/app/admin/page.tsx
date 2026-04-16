@@ -34,7 +34,7 @@ import {
   useGetDashboardStatsQuery,
 } from '../../store/api';
 
-const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false });
+const ApexChart = dynamic(() => import('@/components/ApexChart'), { ssr: false });
 
 const { Title, Text } = Typography;
 
@@ -179,7 +179,7 @@ export default function DashboardPage() {
             style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.06)', borderRadius: 12 }}
           >
             {dashStats ? (
-              <ReactApexChart options={lineChartOptions} series={lineSeries} type="area" height={260} />
+              <ApexChart options={lineChartOptions} series={lineSeries} type="area" height={260} />
             ) : (
               <Skeleton active paragraph={{ rows: 6 }} />
             )}
@@ -193,7 +193,7 @@ export default function DashboardPage() {
             style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.06)', borderRadius: 12, height: '100%' }}
           >
             {dashStats ? (
-              <ReactApexChart options={donutOptions} series={donutSeries} type="donut" height={260} />
+              <ApexChart options={donutOptions} series={donutSeries} type="donut" height={260} />
             ) : (
               <Skeleton active paragraph={{ rows: 6 }} />
             )}
